@@ -1,0 +1,32 @@
+name: PR3971 Independent Native Validation
+
+on:
+  push:
+    branches:
+      - 'audit/pr3971-native-20261218-124149'
+
+permissions:
+  contents: read
+
+jobs:
+  native-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Verify source baseline
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD^)" = "0192ebfc9e572d74e23316df448c7af01c4ac8cc"
+          git diff --name-only HEAD^ HEAD
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/pr3971-native-audit.yml"
+
+      - name: Official Gazebo native build and tests
+        uses: gazebo-tooling/action-gz-ci@resolute
+        with:
+          gzdev-project-name: rotary
+          cmake-args: '-DCMAKE_INSTALL_PREFIX=/usr -DBUILD_DOCS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_GUI=ON'
+          tests-enabled: 'true'
